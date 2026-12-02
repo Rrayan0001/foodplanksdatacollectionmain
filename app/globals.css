@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Food Planks – wooden / rustic identity. Spec §9.1. */
+@theme {
+  --color-primary: #3b2a20; /* dark wood */
+  --color-wood: #3b2a20;
+  --color-accent: #8b5e3c; /* warm timber */
+  --color-amber: #d98e04; /* highlight amber */
+  --color-cream: #f6efe6; /* background cream */
+  --color-success: #2f7d4f;
+  --color-error: #b3261e;
+  --color-background: #f6efe6;
+  --color-foreground: #3b2a20;
+  --color-surface: #ffffff;
+  --color-on-amber: #3b2a20;
+  --color-active: #8b5e3c;
+  --font-heading: var(--font-playfair), "Playfair Display", Georgia, serif;
+  --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --badge-success-bg: #2f7d4f;
+  --badge-success-fg: #ffffff;
+  --badge-error-bg: #b3261e;
+  --badge-error-fg: #ffffff;
+  --badge-warning-bg: #d98e04;
+  --badge-warning-fg: #3b2a20;
+}
+
+.dark {
+  color-scheme: dark;
+  --color-primary: #f2e9de;
+  --color-foreground: #f2e9de;
+  --color-wood: #e9ddd0;
+  --color-cream: #14100c;
+  --color-background: #14100c;
+  --color-surface: #1f1813;
+  --color-accent: #9c6640;
+  --color-active: #e8b48c;
+  --color-amber: #e6a71f;
+  --color-on-amber: #1a120c;
+  --color-success: #58c98a;
+  --color-error: #ff8a80;
+}
+
+.dark .bg-white {
+  background-color: var(--color-surface);
+}
+
+.dark select option {
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+}
+
+html {
+  /* iOS safe areas + 100dvh. Spec §9.3. */
+  min-height: 100dvh;
+  scroll-padding-bottom: 7rem;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  padding-bottom: env(safe-area-inset-bottom);
+  text-rendering: optimizeLegibility;
+}
+
+button,
+a,
+label,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+/* Subtle wood-grain texture. Used on login page only. Spec §9.1. */
+.wood-grain {
+  background-color: var(--color-cream);
+  background-image:
+    repeating-linear-gradient(
+      92deg,
+      rgba(59, 42, 32, 0.05) 0px,
+      rgba(59, 42, 32, 0.05) 1px,
+      transparent 1px,
+      transparent 6px
+    ),
+    repeating-linear-gradient(
+      88deg,
+      rgba(139, 94, 60, 0.06) 0px,
+      rgba(139, 94, 60, 0.06) 2px,
+      transparent 2px,
+      transparent 11px
+    );
+}
+
+.dark .wood-grain {
+  background-image:
+    repeating-linear-gradient(
+      92deg,
+      rgba(242, 233, 222, 0.04) 0px,
+      rgba(242, 233, 222, 0.04) 1px,
+      transparent 1px,
+      transparent 6px
+    ),
+    repeating-linear-gradient(
+      88deg,
+      rgba(168, 113, 74, 0.07) 0px,
+      rgba(168, 113, 74, 0.07) 2px,
+      transparent 2px,
+      transparent 11px
+    );
+}
+
+/* Visible focus rings. Spec §9.3. */
+:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 2px;
+}
+
+/* iOS safe area padding for sticky bottom nav. */
+.safe-pb {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 0.5rem);
+}
+
+.safe-pt {
+  padding-top: calc(env(safe-area-inset-top) + 0.75rem);
+}
+
+.safe-b {
+  bottom: calc(env(safe-area-inset-bottom) + 0.75rem);
+}
+
+/* Minimum touch target. Spec §8.2 (48px) / WCAG 2.5.8 (44px). */
+.tap {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
