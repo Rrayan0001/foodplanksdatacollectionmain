@@ -22,7 +22,7 @@ export default async function EntryPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-[var(--color-primary)]">Capture guest</h1>
+        <h1 className="text-xl font-bold text-[var(--color-primary)]">Capture guest</h1>
         <p className="text-sm text-[var(--color-wood)]/70">Save a guest&apos;s mobile number, with their consent.</p>
       </div>
       <EntryForm consentText={consentText} />

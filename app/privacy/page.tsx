@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: `Privacy · ${APP_NAME}` };
 export default function PrivacyPage() {
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="text-3xl font-bold text-[var(--color-primary)]">Privacy notice</h1>
+      <h1 className="text-2xl font-bold text-[var(--color-primary)]">Privacy notice</h1>
       <p className="mt-1 text-sm text-[var(--color-wood)]/70">How {RESTAURANT.name} handles your data · simple version</p>
 
       <Card className="mt-6"><CardContent className="space-y-5 pt-5 text-sm leading-relaxed">

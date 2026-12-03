@@ -5,8 +5,8 @@ export type ButtonVariant = "default" | "destructive" | "outline" | "secondary" 
 export type ButtonSize = "default" | "sm" | "lg" | "icon";
 
 const variantClasses: Record<ButtonVariant, string> = {
-  default: "bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent)]/90",
-  destructive: "bg-[var(--color-error)] text-white hover:bg-[var(--color-error)]/90",
+  default: "bg-[var(--color-accent)] text-[var(--color-accent-fg)] hover:bg-[var(--color-accent)]/90",
+  destructive: "bg-[var(--color-error)] text-[var(--badge-error-fg)] hover:bg-[var(--color-error)]/90",
   outline: "border border-[var(--color-wood)]/30 bg-transparent hover:bg-[var(--color-wood)]/10",
   secondary: "bg-[var(--color-wood)]/15 hover:bg-[var(--color-wood)]/25",
   ghost: "hover:bg-[var(--color-wood)]/10",
@@ -14,9 +14,9 @@ const variantClasses: Record<ButtonVariant, string> = {
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  default: "h-11 px-4 py-2",
+  default: "h-11 px-4 py-2 text-sm",
   sm: "h-9 px-3 text-sm",
-  lg: "h-14 px-8 text-lg",
+  lg: "h-12 px-6 text-base",
   icon: "h-11 w-11",
 };
 

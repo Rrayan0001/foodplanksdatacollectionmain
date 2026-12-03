@@ -9,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Customer visit & retention portal",
     start_url: "/",
     display: "standalone",
-    background_color: "#F6EFE6",
-    theme_color: "#3B2A20",
+    background_color: "#FAFAFA",
+    theme_color: "#0A0A0A",
     icons: [
       { src: "/icons/icon-192.svg", sizes: "192x192", type: "image/svg+xml", purpose: "maskable" },
       { src: "/icons/icon-512.svg", sizes: "512x512", type: "image/svg+xml", purpose: "maskable" },

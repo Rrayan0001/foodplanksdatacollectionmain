@@ -21,7 +21,7 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-[var(--color-primary)]">Settings</h1>
+        <h1 className="text-xl font-bold text-[var(--color-primary)]">Settings</h1>
         <p className="text-sm text-[var(--color-wood)]/70">Visit window · consent text · daily stats · QR · locks</p>
       </div>
 

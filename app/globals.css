@@ -2,22 +2,23 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Food Planks – wooden / rustic identity. Spec §9.1. */
+/* Food Planks – monochrome identity. Black / grey-black / white. */
 @theme {
-  --color-primary: #3b2a20; /* dark wood */
-  --color-wood: #3b2a20;
-  --color-accent: #8b5e3c; /* warm timber */
-  --color-amber: #d98e04; /* highlight amber */
-  --color-cream: #f6efe6; /* background cream */
+  --color-primary: #171717; /* near-black text */
+  --color-wood: #525252; /* muted grey (borders, secondary text) */
+  --color-accent: #171717; /* primary action surface */
+  --color-accent-fg: #fafafa; /* text on accent */
+  --color-amber: #737373; /* neutral focus / warning */
+  --color-cream: #fafafa; /* app background */
   --color-success: #2f7d4f;
   --color-error: #b3261e;
-  --color-background: #f6efe6;
-  --color-foreground: #3b2a20;
+  --color-background: #fafafa;
+  --color-foreground: #171717;
   --color-surface: #ffffff;
-  --color-on-amber: #3b2a20;
-  --color-active: #8b5e3c;
-  --font-heading: var(--font-playfair), "Playfair Display", Georgia, serif;
-  --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
+  --color-on-amber: #ffffff;
+  --color-active: #171717;
+  --font-heading: var(--font-inter), "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 :root {
@@ -26,24 +27,31 @@
   --badge-success-fg: #ffffff;
   --badge-error-bg: #b3261e;
   --badge-error-fg: #ffffff;
-  --badge-warning-bg: #d98e04;
-  --badge-warning-fg: #3b2a20;
+  --badge-warning-bg: #e5e5e5;
+  --badge-warning-fg: #171717;
 }
 
 .dark {
   color-scheme: dark;
-  --color-primary: #f2e9de;
-  --color-foreground: #f2e9de;
-  --color-wood: #e9ddd0;
-  --color-cream: #14100c;
-  --color-background: #14100c;
-  --color-surface: #1f1813;
-  --color-accent: #9c6640;
-  --color-active: #e8b48c;
-  --color-amber: #e6a71f;
-  --color-on-amber: #1a120c;
-  --color-success: #58c98a;
+  --color-primary: #ededed;
+  --color-foreground: #ededed;
+  --color-wood: #a3a3a3;
+  --color-cream: #0a0a0a;
+  --color-background: #0a0a0a;
+  --color-surface: #161616;
+  --color-accent: #ededed;
+  --color-accent-fg: #0a0a0a;
+  --color-active: #ffffff;
+  --color-amber: #8a8a8a;
+  --color-on-amber: #0a0a0a;
+  --color-success: #6bbf8f;
   --color-error: #ff8a80;
+  --badge-success-bg: #6bbf8f;
+  --badge-success-fg: #0a0a0a;
+  --badge-error-bg: #ff8a80;
+  --badge-error-fg: #0a0a0a;
+  --badge-warning-bg: #262626;
+  --badge-warning-fg: #ededed;
 }
 
 .dark .bg-white {
@@ -66,6 +74,7 @@ body {
   color: var(--color-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
   padding-bottom: env(safe-area-inset-bottom);
   text-rendering: optimizeLegibility;
@@ -80,47 +89,19 @@ textarea {
   touch-action: manipulation;
 }
 
-/* Subtle wood-grain texture. Used on login page only. Spec §9.1. */
+/* Subtle neutral backdrop. Used on login page. */
 .wood-grain {
-  background-color: var(--color-cream);
-  background-image:
-    repeating-linear-gradient(
-      92deg,
-      rgba(59, 42, 32, 0.05) 0px,
-      rgba(59, 42, 32, 0.05) 1px,
-      transparent 1px,
-      transparent 6px
-    ),
-    repeating-linear-gradient(
-      88deg,
-      rgba(139, 94, 60, 0.06) 0px,
-      rgba(139, 94, 60, 0.06) 2px,
-      transparent 2px,
-      transparent 11px
-    );
+  background-color: var(--color-background);
+  background-image: radial-gradient(1100px 520px at 50% -10%, rgba(0, 0, 0, 0.05), transparent 60%);
 }
 
 .dark .wood-grain {
-  background-image:
-    repeating-linear-gradient(
-      92deg,
-      rgba(242, 233, 222, 0.04) 0px,
-      rgba(242, 233, 222, 0.04) 1px,
-      transparent 1px,
-      transparent 6px
-    ),
-    repeating-linear-gradient(
-      88deg,
-      rgba(168, 113, 74, 0.07) 0px,
-      rgba(168, 113, 74, 0.07) 2px,
-      transparent 2px,
-      transparent 11px
-    );
+  background-image: radial-gradient(1100px 520px at 50% -10%, rgba(255, 255, 255, 0.05), transparent 60%);
 }
 
 /* Visible focus rings. Spec §9.3. */
 :focus-visible {
-  outline: 2px solid var(--color-amber);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -153,6 +134,7 @@ textarea {
 
 h1, h2, h3, h4 {
   font-family: var(--font-heading);
+  letter-spacing: -0.011em;
   text-wrap: balance;
 }
 

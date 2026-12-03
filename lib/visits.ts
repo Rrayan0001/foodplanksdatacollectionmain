@@ -12,7 +12,10 @@ import { getVisitWindowHours } from "./settings";
 
 export const EntrySchema = z.object({
   phone: z.string().trim().min(1, "Enter a valid 10-digit mobile number").max(30),
-  consent: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
+  consent: z.preprocess(
+    (v) => (v === undefined || v === null || v === "" ? true : v === "on" || v === "true" || v === true),
+    z.boolean(),
+  ),
   table: z.preprocess((v) => (v === "" || v == null ? undefined : v), z.string().trim().max(20).optional()),
   party: z.preprocess(
     (v) => (v === "" || v == null ? undefined : v),
@@ -36,6 +39,7 @@ export async function logAttempt(
 }
 
 export const SAVED_MESSAGE = "Saved ✓";
+export const RETURNING_MESSAGE = "Returning guest ✓";
 
 // Pure counting decision. Spec §4.2 (testable without a DB).
 export function decideOutcome(input: {
@@ -59,7 +63,7 @@ export interface RecordVisitInput {
 }
 
 // Insert a customer if new; ignore if inside visit window; honour opted_out + anonymised.
-// Returns outcome. Caller maps ALL outcomes to an identical staff response (§3).
+// Returns outcome. Staff UI distinguishes genuine returning guests only.
 export async function recordVisit(input: RecordVisitInput): Promise<EntryOutcome> {
   const hash = phoneHash(input.e164);
   const windowH = await getVisitWindowHours();
@@ -119,12 +123,13 @@ export async function recordVisit(input: RecordVisitInput): Promise<EntryOutcome
   });
 }
 
-// Normalise raw phone then record. Returns { ok, error } — never leaks counts to caller.
+// Normalise raw phone then record. Returns outcome so the caller can pick a
+// friendly message; counts are never exposed.
 export async function submitEntryCore(
   userId: string,
   channel: "staff" | "qr",
   raw: { phone: string; table?: string | null; party?: number | null; name?: string | null },
-): Promise<{ ok: boolean; error?: string }> {
+): Promise<{ ok: boolean; error?: string; outcome?: EntryOutcome }> {
   const e164 = normalisePhone(raw.phone);
   if (!e164) return { ok: false, error: "Enter a valid 10-digit mobile number" };
 
@@ -134,7 +139,7 @@ export async function submitEntryCore(
     if (Number.isFinite(p)) partySize = Math.max(1, Math.min(50, Math.trunc(p)));
   }
 
-  await recordVisit({
+  const outcome = await recordVisit({
     userId,
     channel,
     e164,
@@ -143,5 +148,5 @@ export async function submitEntryCore(
     firstName: raw.name ? raw.name.trim() : null,
   });
 
-  return { ok: true };
+  return { ok: true, outcome };
 }

@@ -4,10 +4,18 @@ import {
   ResponsiveContainer, LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
 } from "recharts";
 
-const WOOD = "#8B5E3C";
-const AMBER = "#D98E04";
-const SUCCESS = "#2F7D4F";
-const GRID = "#8B5E3C59";
+const INK = "var(--color-primary)";
+const MUTED = "var(--color-wood)";
+
+const axisTick = { fontSize: 11, fill: "var(--color-wood)" } as const;
+const tooltipStyle = {
+  background: "var(--color-surface)",
+  border: "1px solid var(--color-wood)",
+  borderRadius: 8,
+  fontSize: 12,
+  color: "var(--color-primary)",
+  padding: "6px 10px",
+} as const;
 
 function fmtDay(d: string): string {
   const [, m, dd] = d.split("-");
@@ -18,11 +26,11 @@ export function EntriesPerDayChart({ data }: { data: { day: string; entries: num
   return (
     <ResponsiveContainer width="100%" height={240}>
       <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
-        <XAxis dataKey="day" tickFormatter={fmtDay} tick={{ fontSize: 11 }} interval="preserveStartEnd" minTickGap={28} />
-        <YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={36} />
-        <Tooltip accessibilityLayer />
-        <Line type="monotone" dataKey="entries" stroke={WOOD} strokeWidth={2} dot={false} />
+        <CartesianGrid strokeDasharray="3 3" stroke={MUTED} strokeOpacity={0.2} />
+        <XAxis dataKey="day" tickFormatter={fmtDay} tick={axisTick} interval="preserveStartEnd" minTickGap={28} />
+        <YAxis allowDecimals={false} tick={axisTick} width={36} />
+        <Tooltip contentStyle={tooltipStyle} accessibilityLayer />
+        <Line type="monotone" dataKey="entries" stroke={INK} strokeWidth={2} dot={false} />
       </LineChart>
     </ResponsiveContainer>
   );
@@ -32,13 +40,13 @@ export function NewVsReturningChart({ data }: { data: { day: string; newGuests: 
   return (
     <ResponsiveContainer width="100%" height={240}>
       <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
-        <XAxis dataKey="day" tickFormatter={fmtDay} tick={{ fontSize: 11 }} interval="preserveStartEnd" minTickGap={28} />
-        <YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={36} />
-        <Tooltip accessibilityLayer />
-        <Legend />
-        <Bar dataKey="newGuests" name="New" stackId="a" fill={SUCCESS} />
-        <Bar dataKey="returning" name="Returning" stackId="a" fill={WOOD} />
+        <CartesianGrid strokeDasharray="3 3" stroke={MUTED} strokeOpacity={0.2} />
+        <XAxis dataKey="day" tickFormatter={fmtDay} tick={axisTick} interval="preserveStartEnd" minTickGap={28} />
+        <YAxis allowDecimals={false} tick={axisTick} width={36} />
+        <Tooltip contentStyle={tooltipStyle} accessibilityLayer />
+        <Legend wrapperStyle={{ fontSize: 12, color: "var(--color-wood)" }} />
+        <Bar dataKey="newGuests" name="New" stackId="a" fill={MUTED} fillOpacity={0.55} />
+        <Bar dataKey="returning" name="Returning" stackId="a" fill={INK} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -48,11 +56,11 @@ export function FrequencyChart({ data }: { data: { bucket: string; count: number
   return (
     <ResponsiveContainer width="100%" height={240}>
       <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
-        <XAxis dataKey="bucket" tick={{ fontSize: 11 }} />
-        <YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={36} />
-        <Tooltip accessibilityLayer />
-        <Bar dataKey="count" name="Guests" fill={AMBER} />
+        <CartesianGrid strokeDasharray="3 3" stroke={MUTED} strokeOpacity={0.2} />
+        <XAxis dataKey="bucket" tick={axisTick} />
+        <YAxis allowDecimals={false} tick={axisTick} width={36} />
+        <Tooltip contentStyle={tooltipStyle} accessibilityLayer />
+        <Bar dataKey="count" name="Guests" fill={INK} fillOpacity={0.75} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -62,11 +70,11 @@ export function WeekdayChart({ data }: { data: { label: string; count: number }[
   return (
     <ResponsiveContainer width="100%" height={240}>
       <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
-        <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-        <YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={36} />
-        <Tooltip accessibilityLayer />
-        <Bar dataKey="count" name="Entries" fill={WOOD} />
+        <CartesianGrid strokeDasharray="3 3" stroke={MUTED} strokeOpacity={0.2} />
+        <XAxis dataKey="label" tick={axisTick} />
+        <YAxis allowDecimals={false} tick={axisTick} width={36} />
+        <Tooltip contentStyle={tooltipStyle} accessibilityLayer />
+        <Bar dataKey="count" name="Entries" fill={INK} fillOpacity={0.75} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -76,11 +84,11 @@ export function HourChart({ data }: { data: { hour: number; count: number }[] })
   return (
     <ResponsiveContainer width="100%" height={240}>
       <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
-        <XAxis dataKey="hour" tick={{ fontSize: 10 }} interval={0} angle={-45} textAnchor="end" height={44} />
-        <YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={36} />
-        <Tooltip accessibilityLayer />
-        <Bar dataKey="count" name="Entries" fill={WOOD} />
+        <CartesianGrid strokeDasharray="3 3" stroke={MUTED} strokeOpacity={0.2} />
+        <XAxis dataKey="hour" tick={{ ...axisTick, fontSize: 10 }} interval={0} angle={-45} textAnchor="end" height={44} />
+        <YAxis allowDecimals={false} tick={axisTick} width={36} />
+        <Tooltip contentStyle={tooltipStyle} accessibilityLayer />
+        <Bar dataKey="count" name="Entries" fill={INK} fillOpacity={0.75} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -91,11 +99,11 @@ export function CaptureRateChart({ data }: { data: { day: string; entries: numbe
   return (
     <ResponsiveContainer width="100%" height={240}>
       <LineChart data={series} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
-        <XAxis dataKey="day" tickFormatter={fmtDay} tick={{ fontSize: 11 }} interval="preserveStartEnd" minTickGap={28} />
-        <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${Math.round(v * 100)}%`} width={44} />
-        <Tooltip formatter={(v: number) => `${(v * 100).toFixed(1)}%`} accessibilityLayer />
-        <Line type="monotone" dataKey="captureRate" stroke={AMBER} strokeWidth={2} dot={false} />
+        <CartesianGrid strokeDasharray="3 3" stroke={MUTED} strokeOpacity={0.2} />
+        <XAxis dataKey="day" tickFormatter={fmtDay} tick={axisTick} interval="preserveStartEnd" minTickGap={28} />
+        <YAxis tick={axisTick} tickFormatter={(v) => `${Math.round(v * 100)}%`} width={44} />
+        <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => `${(v * 100).toFixed(1)}%`} accessibilityLayer />
+        <Line type="monotone" dataKey="captureRate" stroke={INK} strokeWidth={2} dot={false} />
       </LineChart>
     </ResponsiveContainer>
   );

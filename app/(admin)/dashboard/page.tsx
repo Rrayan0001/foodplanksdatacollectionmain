@@ -29,7 +29,7 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[var(--color-primary)]">Dashboard</h1>
+        <h1 className="text-xl font-bold text-[var(--color-primary)]">Dashboard</h1>
         <p className="text-sm text-[var(--color-wood)]/70">Customer visits &amp; retention · Food Planks</p>
       </div>
 
@@ -52,7 +52,7 @@ export default async function DashboardPage() {
           <CardDescription>% of the imported base seen again since launch — your headline metric</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="text-4xl font-bold text-[var(--color-primary)]">{pct(kpis.legacyReturnRate)}</div>
+          <div className="text-3xl font-bold text-[var(--color-primary)]">{pct(kpis.legacyReturnRate)}</div>
           <div className="mt-1 text-sm text-[var(--color-wood)]/70">{kpis.legacyReturned.toLocaleString()} of {kpis.legacyTotal.toLocaleString()} imported guests returned</div>
         </CardContent>
       </Card>
@@ -188,7 +188,7 @@ function Kpi({ label, value, hint }: { label: string; value: string; hint?: stri
   return (
     <Card className="p-4">
       <div className="text-xs font-medium uppercase tracking-wide text-[var(--color-wood)]/60">{label}</div>
-      <div className="mt-1 text-2xl font-bold text-[var(--color-primary)]">{value}</div>
+      <div className="mt-1 text-xl font-bold text-[var(--color-primary)]">{value}</div>
       {hint && <div className="text-xs text-[var(--color-wood)]/60">{hint}</div>}
     </Card>
   );

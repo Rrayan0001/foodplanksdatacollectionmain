@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
-  <rect width="192" height="192" rx="36" fill="#3B2A20"/>
-  <rect x="18" y="18" width="156" height="156" rx="28" fill="#8B5E3C"/>
-  <path d="M40 130 Q56 74 96 74 Q136 74 152 130" fill="none" stroke="#F6EFE6" stroke-width="12" stroke-linecap="round"/>
-  <rect x="52" y="128" width="88" height="14" rx="7" fill="#D98E04"/>
-  <text x="96" y="68" text-anchor="middle" font-family="Georgia,serif" font-size="26" fill="#F6EFE6">FP</text>
+  <rect width="192" height="192" rx="36" fill="#0A0A0A"/>
+  <rect x="18" y="18" width="156" height="156" rx="28" fill="#1A1A1A"/>
+  <path d="M40 130 Q56 74 96 74 Q136 74 152 130" fill="none" stroke="#FAFAFA" stroke-width="12" stroke-linecap="round"/>
+  <rect x="52" y="128" width="88" height="14" rx="7" fill="#FAFAFA"/>
+  <text x="96" y="68" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="700" font-size="26" fill="#FAFAFA">FP</text>
 </svg>

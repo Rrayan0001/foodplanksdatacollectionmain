@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireStaffOrAdmin, HttpError } from "@/lib/session";
 import { checkRateLimit } from "@/lib/ratelimit";
-import { logAttempt, EntrySchema, submitEntryCore, SAVED_MESSAGE } from "@/lib/visits";
+import { logAttempt, EntrySchema, submitEntryCore, SAVED_MESSAGE, RETURNING_MESSAGE } from "@/lib/visits";
 import { SUBMIT_RATE_LIMIT_PER_MIN } from "@/lib/constants";
 import { normalisePhone } from "@/lib/phone";
 
@@ -13,7 +13,8 @@ export interface EntryResult {
   error?: string;
 }
 
-// Staff submit. Spec §7. Identical response for new / repeat / ignored. Never leaks counts.
+// Staff submit. Spec §7. A known guest is shown as "Returning guest ✓",
+// including repeats inside the visit window. Counts are never exposed.
 export async function submitEntry(formData: FormData): Promise<EntryResult> {
   try {
     const user = await requireStaffOrAdmin();
@@ -35,19 +36,22 @@ export async function submitEntry(formData: FormData): Promise<EntryResult> {
       return { ok: false, error: "Enter a valid 10-digit mobile number" };
     }
 
-    await submitEntryCore(user.id, "staff", {
+    const result = await submitEntryCore(user.id, "staff", {
       phone: e164,
       table: parsed.data.table ?? null,
       party: parsed.data.party ?? null,
       name: parsed.data.name ?? null,
     });
 
-    return { ok: true, message: SAVED_MESSAGE };
+    if (!result.ok) return { ok: false, error: result.error };
+
+    return { ok: true, message: result.outcome === "new_customer" ? SAVED_MESSAGE : RETURNING_MESSAGE };
   } catch (e) {
     if (e instanceof HttpError) return { ok: false, error: e.message };
     return { ok: false, error: "Something went wrong. Please try again." };
   } finally {
     revalidatePath("/entry");
+    revalidatePath("/capture");
   }
 }
 

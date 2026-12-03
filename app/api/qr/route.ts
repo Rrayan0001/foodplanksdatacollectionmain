@@ -14,7 +14,7 @@ export async function GET() {
       type: "svg",
       margin: 2,
       width: 320,
-      color: { dark: "#3B2A20", light: "#FFFFFF" },
+      color: { dark: "#171717", light: "#FFFFFF" },
     });
     return new Response(svg, {
       headers: { "content-type": "image/svg+xml", "X-Robots-Tag": "noindex" },

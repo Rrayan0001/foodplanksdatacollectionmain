@@ -41,7 +41,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <CardTitle className="font-mono text-xl">{c.phoneMasked} – {total}</CardTitle>
+              <CardTitle className="font-mono text-lg">{c.phoneMasked} – {total}</CardTitle>
               <CardDescription>{c.firstName ?? "No name"} · {c.source === "legacy_import" ? "Legacy" : "Portal"} · baseline {c.baselineVisits}</CardDescription>
             </div>
             <div className="flex flex-col items-end gap-2">

@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 export type BadgeVariant = "default" | "secondary" | "outline" | "success" | "destructive" | "warning";
 
 const variants: Record<BadgeVariant, string> = {
-  default: "bg-[var(--color-accent)] text-white",
+  default: "bg-[var(--color-accent)] text-[var(--color-accent-fg)]",
   secondary: "bg-[var(--color-wood)]/15 text-[var(--color-wood)]",
   outline: "border border-[var(--color-wood)]/30 text-[var(--color-wood)]",
   success: "bg-[var(--badge-success-bg)] text-[var(--badge-success-fg)]",
@@ -13,5 +13,5 @@ const variants: Record<BadgeVariant, string> = {
 };
 
 export function Badge({ className, variant = "secondary", ...props }: React.HTMLAttributes<HTMLSpanElement> & { variant?: BadgeVariant }) {
-  return <span className={cn("inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium", variants[variant], className)} {...props} />;
+  return <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium", variants[variant], className)} {...props} />;
 }

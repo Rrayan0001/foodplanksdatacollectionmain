@@ -4,13 +4,11 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import { formatDisplay } from "@/lib/phone";
 import { submitQrEntry } from "@/app/q/[token]/actions";
 
 export default function QrEntryForm({ token, consentText }: { token: string; consentText: string }) {
   const [phone, setPhone] = useState("");
-  const [consent, setConsent] = useState(false);
   const [table, setTable] = useState("");
   const [party, setParty] = useState("");
   const [name, setName] = useState("");
@@ -21,9 +19,9 @@ export default function QrEntryForm({ token, consentText }: { token: string; con
   if (done) {
     return (
       <div className="rounded-xl bg-[var(--color-success)]/10 p-6 text-center">
-        <p className="text-2xl">Saved ✓</p>
+        <p className="text-xl">Saved ✓</p>
         <p className="mt-1 text-sm text-[var(--color-wood)]/70">Thank you!</p>
-        <Button type="button" variant="outline" className="mt-4" onClick={() => { setDone(false); setPhone(""); setConsent(false); setName(""); setParty(""); setTable(""); }}>Add another</Button>
+        <Button type="button" variant="outline" className="mt-4" onClick={() => { setDone(false); setPhone(""); setName(""); setParty(""); setTable(""); }}>Add another</Button>
       </div>
     );
   }
@@ -34,7 +32,7 @@ export default function QrEntryForm({ token, consentText }: { token: string; con
         e.preventDefault();
         setErr(null);
         const fd = new FormData();
-        fd.set("phone", phone); fd.set("table", table); fd.set("party", party); fd.set("name", name); fd.set("consent", consent ? "on" : "");
+        fd.set("phone", phone); fd.set("table", table); fd.set("party", party); fd.set("name", name); fd.set("consent", "on");
         startTransition(async () => {
           const res = await submitQrEntry(token, fd);
           if (res.ok) setDone(true);
@@ -45,17 +43,16 @@ export default function QrEntryForm({ token, consentText }: { token: string; con
     >
       <div className="space-y-2">
         <Label htmlFor="phone">Your mobile number</Label>
-        <Input id="phone" value={phone} onChange={(e) => setPhone(formatDisplay(e.target.value))} inputMode="numeric" autoComplete="tel" enterKeyHint="next" placeholder="99759 85300" maxLength={11} required className="text-xl" />
+        <Input id="phone" value={phone} onChange={(e) => setPhone(formatDisplay(e.target.value))} inputMode="numeric" autoComplete="tel" enterKeyHint="next" placeholder="99759 85300" maxLength={11} required className="text-lg" />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2"><Label htmlFor="table">Table (optional)</Label><Input id="table" value={table} onChange={(e) => setTable(e.target.value)} inputMode="numeric" /></div>
         <div className="space-y-2"><Label htmlFor="party">Party size (optional)</Label><Input id="party" value={party} onChange={(e) => setParty(e.target.value.replace(/\D/g, ""))} inputMode="numeric" maxLength={2} /></div>
       </div>
       <div className="space-y-2"><Label htmlFor="name">First name (optional)</Label><Input id="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></div>
-      <label className="flex items-start gap-3 rounded-lg border border-[var(--color-wood)]/20 bg-white p-3 text-sm">
-        <Checkbox checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />
-        <span>{consentText} <a href="/privacy" target="_blank" className="underline">Privacy</a></span>
-      </label>
+      <p className="text-xs leading-relaxed text-[var(--color-wood)]/70">
+        {consentText} <a href="/privacy" target="_blank" className="underline">Privacy</a>
+      </p>
       {err && <p className="text-sm text-[var(--color-error)]">{err}</p>}
       <Button type="submit" size="lg" className="w-full" disabled={isPending}>{isPending ? "Saving…" : "Save my number"}</Button>
     </form>

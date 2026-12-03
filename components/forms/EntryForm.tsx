@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import { formatDisplay } from "@/lib/phone";
 import { submitEntry, type EntryResult } from "@/app/(staff)/entry/actions";
 import { enqueue, readQueue, removeQueued, queueLength } from "@/lib/offline-queue";
@@ -18,7 +17,6 @@ const FIELD_NAMES = ["phone", "table", "party", "name"] as const;
 export default function EntryForm({ consentText }: Props) {
   const phoneRef = useRef<HTMLInputElement>(null);
   const [phone, setPhone] = useState("");
-  const [consent, setConsent] = useState(false);
   const [table, setTable] = useState("");
   const [party, setParty] = useState("");
   const [name, setName] = useState("");
@@ -33,7 +31,6 @@ export default function EntryForm({ consentText }: Props) {
 
   const clearForm = useCallback(() => {
     setPhone("");
-    setConsent(false);
     setTable("");
     setParty("");
     setName("");
@@ -41,8 +38,8 @@ export default function EntryForm({ consentText }: Props) {
   }, []);
 
   const fields = useCallback((): Record<string, string> => {
-    return { phone, table, party, name, consent: consent ? "on" : "" };
-  }, [phone, table, party, name, consent]);
+    return { phone, table, party, name, consent: "on" };
+  }, [phone, table, party, name]);
 
   const send = useCallback(
     async (f: Record<string, string>): Promise<EntryResult> => {
@@ -93,10 +90,6 @@ export default function EntryForm({ consentText }: Props) {
       flash("err", "Enter a valid 10-digit mobile number");
       return;
     }
-    if (!consent) {
-      flash("err", "Please confirm the guest agreed");
-      return;
-    }
 
     // Offline: queue + retry.
     if (typeof navigator !== "undefined" && !navigator.onLine) {
@@ -142,7 +135,7 @@ export default function EntryForm({ consentText }: Props) {
             autoComplete="off"
             autoFocus
             placeholder="99759 85300"
-            className="text-2xl font-semibold tracking-wide"
+            className="text-xl font-semibold tracking-wide"
             maxLength={11}
             enterKeyHint="next"
             spellCheck={false}
@@ -166,33 +159,24 @@ export default function EntryForm({ consentText }: Props) {
           <Input id="name" name="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" maxLength={80} />
         </div>
 
-        {/* Consent notice. Spec §10.1. */}
-        <label className="flex items-start gap-3 rounded-lg border border-[var(--color-wood)]/20 bg-white p-3 text-sm">
-          <Checkbox
-            name="consent"
-            checked={consent}
-            onChange={(e) => setConsent(e.target.checked)}
-            className="mt-0.5"
-            required
-          />
-          <span className="leading-snug">
-            {consentText}{" "}
-            <a href="/privacy" target="_blank" className="underline" onClick={(e) => e.stopPropagation()}>Privacy</a>
-          </span>
-        </label>
+        {/* Consent is implicit: providing the number counts as agreement. */}
+        <p className="text-xs leading-relaxed text-[var(--color-wood)]/70">
+          {consentText}{" "}
+          <a href="/privacy" target="_blank" className="underline">Privacy</a>
+        </p>
 
-        <Button type="submit" size="lg" className="w-full text-lg" disabled={isPending}>
+        <Button type="submit" size="lg" className="w-full" disabled={isPending}>
           {isPending ? "Saving…" : "Save"}
         </Button>
       </form>
 
-      {/* Success / error toast. Staff only ever see identical 'Saved ✓'. */}
+      {/* Success / error toast. Staff see a returning-guest hint, never counts. */}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6rem)] z-50 flex justify-center px-4">
         {toast && (
           <div
             role="status"
             className={`rounded-full px-5 py-2.5 text-sm font-semibold shadow-lg ${
-              toast.type === "ok" ? "bg-[var(--color-success)] text-white" : "bg-[var(--color-error)] text-white"
+              toast.type === "ok" ? "bg-[var(--color-success)] text-[var(--badge-success-fg)]" : "bg-[var(--color-error)] text-[var(--badge-error-fg)]"
             }`}
           >
             {toast.text}

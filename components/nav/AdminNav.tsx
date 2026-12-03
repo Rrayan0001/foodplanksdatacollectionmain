@@ -13,7 +13,7 @@ import {
 
 const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/entry", label: "Capture", icon: ClipboardPlus },
+  { href: "/capture", label: "Capture", icon: ClipboardPlus },
   { href: "/customers", label: "Customers", icon: Users },
   { href: "/import", label: "Import", icon: Upload },
   { href: "/staff", label: "Staff", icon: UserCog },
@@ -25,7 +25,7 @@ const NAV = [
 // Mobile bottom nav keeps the 4 most-used + More. Spec §9.2.
 const MOBILE_PRIMARY = [
   { href: "/dashboard", label: "Home", icon: LayoutDashboard },
-  { href: "/entry", label: "Capture", icon: ClipboardPlus },
+  { href: "/capture", label: "Capture", icon: ClipboardPlus },
   { href: "/customers", label: "Guests", icon: Users },
   { href: "/reports", label: "Reports", icon: FileBarChart },
 ];

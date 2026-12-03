@@ -70,7 +70,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-[var(--color-primary)]">Customers</h1>
+        <h1 className="text-xl font-bold text-[var(--color-primary)]">Customers</h1>
         <p className="text-sm text-[var(--color-wood)]/70">Masked numbers · visit counts · {rows.length} shown</p>
       </div>
 

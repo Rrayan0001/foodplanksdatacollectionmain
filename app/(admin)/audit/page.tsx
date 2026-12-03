@@ -25,7 +25,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-[var(--color-primary)]">Audit log</h1>
+        <h1 className="text-xl font-bold text-[var(--color-primary)]">Audit log</h1>
         <p className="text-sm text-[var(--color-wood)]/70">login · reveal · export · import · delete · settings · staff</p>
       </div>
       <Card><CardContent className="p-0">

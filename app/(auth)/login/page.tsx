@@ -23,7 +23,7 @@ export default async function LoginPage({
       </div>
       <div className="w-full max-w-md">
         <div className="mb-6 text-center">
-          <h1 className="font-[var(--font-heading)] text-3xl font-bold text-[var(--color-primary)]">{APP_NAME}</h1>
+          <h1 className="font-[var(--font-heading)] text-2xl font-bold tracking-tight text-[var(--color-primary)]">{APP_NAME}</h1>
           <p className="mt-1 text-sm text-[var(--color-wood)]/70">Customer Visit &amp; Retention Portal</p>
         </div>
         <Card>
