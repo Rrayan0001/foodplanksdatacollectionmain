@@ -47,6 +47,9 @@ Subdomain: `data.foodplanks.in`. Built from `foodplanks-data-portal-spec.md`.
 ## Deployment (Vercel)
 
 1. Push the repo, import in Vercel, add all env vars from `.env.example`.
+   Vercel Production deploys from `main`; adding env vars does not trigger a build — push a new
+   commit or use **Deployments → Redeploy** after setting them. Check the build log in the
+   Deployments tab if no production deployment appears.
 2. DNS for `foodplanks.in`: `CNAME data → cname.vercel-dns.com`; add `data.foodplanks.in` in
    Project → Domains. HTTPS is automatic.
 3. `vercel.json` schedules `/api/cron/retention` monthly. `CRON_SECRET` (16+ chars) is **required** —
