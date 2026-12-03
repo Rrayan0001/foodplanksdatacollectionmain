@@ -65,4 +65,4 @@ export function formatDisplay(raw: string): string {
 }
 
 // Validate admin re-entry password format quickly before server check (UI only).
-export const MIN_ADMIN_PASSWORD_LENGTH = 10;
+export const MIN_ADMIN_PASSWORD_LENGTH = 9;
