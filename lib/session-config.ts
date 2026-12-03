@@ -10,20 +10,19 @@ export interface SessionData {
   lastSeen?: number; // ms epoch
 }
 
-function sessionPassword(): string {
+// Built lazily: importing this module at build time must not require secrets.
+export function getSessionOptions(): SessionOptions {
   const s = process.env.AUTH_SECRET;
   if (!s || s.length < 32) throw new Error("AUTH_SECRET must be 32+ random bytes");
-  return s;
+  return {
+    cookieName: SESSION_COOKIE,
+    password: s,
+    ttl: STAFF_SESSION_HOURS * 60 * 60,
+    cookieOptions: {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+    },
+  };
 }
-
-export const sessionOptions: SessionOptions = {
-  cookieName: SESSION_COOKIE,
-  password: sessionPassword(),
-  ttl: STAFF_SESSION_HOURS * 60 * 60,
-  cookieOptions: {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-  },
-};

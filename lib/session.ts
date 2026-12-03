@@ -7,12 +7,12 @@ import { eq } from "drizzle-orm";
 import { db } from "./db";
 import { users, type Role } from "./schema";
 import { STAFF_SESSION_HOURS, ADMIN_IDLE_MINUTES } from "./constants";
-import { sessionOptions, type SessionData } from "./session-config";
+import { getSessionOptions, type SessionData } from "./session-config";
 
-export { SESSION_COOKIE, sessionOptions, type SessionData } from "./session-config";
+export { SESSION_COOKIE, getSessionOptions, type SessionData } from "./session-config";
 
 export async function getSession() {
-  return getIronSession<SessionData>(await cookies(), sessionOptions);
+  return getIronSession<SessionData>(await cookies(), getSessionOptions());
 }
 
 export interface AuthUser {

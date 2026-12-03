@@ -5,7 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { sealData, unsealData } from "iron-session";
 import {
   SESSION_COOKIE,
-  sessionOptions,
+  getSessionOptions,
   type SessionData,
 } from "./lib/session-config";
 import { ADMIN_IDLE_MINUTES, STAFF_SESSION_HOURS } from "./lib/constants";
@@ -73,8 +73,9 @@ function securityHeaders(res: NextResponse): NextResponse {
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  const password = process.env.AUTH_SECRET!;
-  const ttl = sessionOptions.ttl ?? STAFF_SESSION_HOURS * 60 * 60;
+  const opts = getSessionOptions();
+  const password = opts.password;
+  const ttl = opts.ttl ?? STAFF_SESSION_HOURS * 60 * 60;
 
   let res = NextResponse.next();
   res = securityHeaders(res);
