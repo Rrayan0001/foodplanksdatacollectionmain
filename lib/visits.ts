@@ -3,9 +3,9 @@
 // Repeat entries inside the visit window (default 6h) are ignored for counting.
 // Double-tap race prevented with a Postgres advisory lock on the phone hash.
 import { z } from "zod";
-import { sql, eq } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { db, type DB } from "./db";
-import { customers, visits, entryAttempts, type EntryOutcome } from "./schema";
+import { entryAttempts, type EntryOutcome } from "./schema";
 import { normalisePhone, mask } from "./phone";
 import { phoneHash, encrypt } from "./crypto";
 import { getVisitWindowHours } from "./settings";
@@ -64,62 +64,74 @@ export interface RecordVisitInput {
 
 // Insert a customer if new; ignore if inside visit window; honour opted_out + anonymised.
 // Returns outcome. Staff UI distinguishes genuine returning guests only.
+//
+// The whole read-modify-write is done in ONE SQL statement (CTEs) rather than
+// a sequence of round-trips. Neon is remote (~250ms per round-trip), so this
+// turns ~8 sequential queries into a lock + 1 statement.
 export async function recordVisit(input: RecordVisitInput): Promise<EntryOutcome> {
   const hash = phoneHash(input.e164);
   const windowH = await getVisitWindowHours();
+  const encrypted = encrypt(input.e164);
+  const masked = mask(input.e164);
+  const last4 = input.e164.slice(-4);
 
   return db.transaction(async (tx) => {
-    // Prevent double-tap / concurrent insert race for the same number.
+    // Serialise concurrent submissions for the same number. Must be its own
+    // statement so the next statement takes a fresh snapshot after the lock.
     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${hash}))`);
 
-    let [c] = await tx.select().from(customers).where(eq(customers.phoneHash, hash)).limit(1);
+    const res = await tx.execute<{ outcome: EntryOutcome }>(sql`
+      WITH existing AS (
+        SELECT id, consent_status, deleted_at
+        FROM customers WHERE phone_hash = ${hash} LIMIT 1
+      ),
+      ins_customer AS (
+        INSERT INTO customers
+          (phone_hash, phone_enc, phone_masked, phone_last4, first_name, source, baseline_visits, consent_status, consent_at)
+        SELECT ${hash}, ${encrypted}, ${masked}, ${last4}, ${input.firstName || null}, 'portal', 0, 'notice_given', now()
+        WHERE NOT EXISTS (SELECT 1 FROM existing)
+        RETURNING id, consent_status, deleted_at, true AS created
+      ),
+      cust AS (
+        SELECT id, consent_status, deleted_at, false AS created FROM existing
+        UNION ALL
+        SELECT id, consent_status, deleted_at, created FROM ins_customer
+      ),
+      decided AS (
+        SELECT c.id,
+          CASE
+            WHEN c.created THEN 'new_customer'
+            WHEN c.consent_status = 'opted_out' OR c.deleted_at IS NOT NULL THEN 'duplicate_in_window'
+            WHEN EXISTS (
+              SELECT 1 FROM visits v
+              WHERE v.customer_id = c.id
+                AND v.visited_at > now() - make_interval(hours => ${windowH})
+            ) THEN 'duplicate_in_window'
+            ELSE 'new_visit'
+          END AS outcome
+        FROM cust c
+      ),
+      ins_visit AS (
+        INSERT INTO visits (customer_id, captured_by, channel, table_no, party_size)
+        SELECT id, ${input.userId}, ${input.channel}, ${input.tableNo || null}, ${input.partySize ?? null}
+        FROM decided
+        WHERE outcome IN ('new_customer', 'new_visit')
+        RETURNING customer_id
+      ),
+      upd_customer AS (
+        UPDATE customers SET last_visit_at = now()
+        WHERE id IN (SELECT customer_id FROM ins_visit)
+        RETURNING id
+      ),
+      ins_attempt AS (
+        INSERT INTO entry_attempts (user_id, phone_hash, outcome)
+        SELECT ${input.userId}, ${hash}, outcome FROM decided
+        RETURNING outcome
+      )
+      SELECT outcome FROM decided
+    `);
 
-    let outcome: EntryOutcome;
-
-    if (!c) {
-      [c] = await tx
-        .insert(customers)
-        .values({
-          phoneHash: hash,
-          phoneEnc: encrypt(input.e164),
-          phoneMasked: mask(input.e164),
-          phoneLast4: input.e164.slice(-4),
-          firstName: input.firstName || null,
-          source: "portal",
-          baselineVisits: 0,
-          consentStatus: "notice_given",
-          consentAt: new Date(),
-        })
-        .returning();
-      outcome = "new_customer";
-    } else {
-      const recent = await tx.execute(sql`
-        SELECT 1 FROM visits
-        WHERE customer_id = ${c.id}
-          AND visited_at > now() - make_interval(hours => ${windowH})
-        LIMIT 1
-      `);
-      outcome = decideOutcome({
-        exists: true,
-        consentStatus: c.consentStatus,
-        deletedAt: c.deletedAt,
-        recentVisitInWindow: recent.rows.length > 0,
-      });
-    }
-
-    if (outcome !== "duplicate_in_window" && c) {
-      await tx.insert(visits).values({
-        customerId: c.id,
-        capturedBy: input.userId,
-        channel: input.channel,
-        tableNo: input.tableNo || null,
-        partySize: input.partySize ?? null,
-      });
-      await tx.update(customers).set({ lastVisitAt: new Date() }).where(eq(customers.id, c.id));
-    }
-
-    await tx.insert(entryAttempts).values({ userId: input.userId, phoneHash: hash, outcome });
-    return outcome;
+    return (res.rows[0] as { outcome: EntryOutcome }).outcome;
   });
 }
 

@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { requireStaffOrAdmin, HttpError } from "@/lib/session";
 import { checkRateLimit } from "@/lib/ratelimit";
 import { logAttempt, EntrySchema, submitEntryCore, SAVED_MESSAGE, RETURNING_MESSAGE } from "@/lib/visits";
@@ -49,9 +48,6 @@ export async function submitEntry(formData: FormData): Promise<EntryResult> {
   } catch (e) {
     if (e instanceof HttpError) return { ok: false, error: e.message };
     return { ok: false, error: "Something went wrong. Please try again." };
-  } finally {
-    revalidatePath("/entry");
-    revalidatePath("/capture");
   }
 }
 

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/components/forms/PasswordInput";
 import { Card, CardContent } from "@/components/ui/card";
 import { createStaffAction } from "@/app/(admin)/staff/actions";
 
@@ -27,7 +28,7 @@ export default function CreateStaffForm() {
       >
         <div className="space-y-1"><Label htmlFor="username">Username</Label><Input id="username" name="username" required autoCapitalize="none" /></div>
         <div className="space-y-1"><Label htmlFor="displayName">Display name</Label><Input id="displayName" name="displayName" required /></div>
-        <div className="space-y-1"><Label htmlFor="password">Password</Label><Input id="password" name="password" type="password" required minLength={8} /></div>
+        <div className="space-y-1"><Label htmlFor="password">Password</Label><PasswordInput id="password" name="password" required minLength={8} /></div>
         <div className="flex items-end"><Button type="submit" className="w-full" disabled={isPending}>Add staff</Button></div>
       </form>
       {msg && <p className="mt-2 text-sm text-[var(--color-wood)]/70">{msg}</p>}

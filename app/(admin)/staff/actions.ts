@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/session";
+import { requireAdmin, invalidateUserCache } from "@/lib/session";
 import { db } from "@/lib/db";
 import { users } from "@/lib/schema";
 import { createUser, resetPassword, validatePasswordStrength } from "@/lib/auth";
@@ -32,6 +32,7 @@ export async function createStaffAction(formData: FormData): Promise<{ ok: boole
   if (existing.length) return { ok: false, error: "Username already taken" };
 
   const u = await createUser({ username: parsed.data.username, password: parsed.data.password, displayName: parsed.data.displayName, role: "staff" });
+  invalidateUserCache(u.id);
   await writeAudit(admin.id, "create_staff", u.id, { username: parsed.data.username });
   revalidatePath("/staff");
   return { ok: true };
@@ -40,6 +41,7 @@ export async function createStaffAction(formData: FormData): Promise<{ ok: boole
 export async function setStaffActiveAction(userId: string, isActive: boolean): Promise<{ ok: boolean }> {
   const admin = await requireAdmin();
   await db.update(users).set({ isActive }).where(eq(users.id, userId));
+  invalidateUserCache(userId);
   await writeAudit(admin.id, isActive ? "enable_staff" : "disable_staff", userId, null);
   revalidatePath("/staff");
   return { ok: true };
@@ -50,6 +52,7 @@ export async function resetPasswordAction(userId: string, newPassword: string): 
   const strength = validatePasswordStrength(newPassword, "staff");
   if (strength) return { ok: false, error: strength };
   await resetPassword(userId, newPassword);
+  invalidateUserCache(userId);
   await writeAudit(admin.id, "reset_password", userId, null);
   revalidatePath("/staff");
   return { ok: true };

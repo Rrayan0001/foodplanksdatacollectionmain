@@ -30,6 +30,39 @@ export class HttpError extends Error {
   }
 }
 
+// Every page render and server action calls requireUser, and each call was a
+// fresh `SELECT users` round-trip (~250ms to a remote Neon region). Cache the
+// validated user in-process for a short window so navigation/actions don't pay
+// it on every request. Writes that change a user invalidate this cache.
+const USER_TTL_MS = 30_000;
+const userCache = new Map<string, { user: AuthUser | null; expires: number }>();
+
+export function invalidateUserCache(userId?: string): void {
+  if (userId) userCache.delete(userId);
+  else userCache.clear();
+}
+
+async function loadUser(userId: string): Promise<AuthUser | null> {
+  const hit = userCache.get(userId);
+  if (hit && hit.expires > Date.now()) return hit.user;
+
+  const rows = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  const u = rows[0];
+  let user: AuthUser | null = null;
+  if (u && u.isActive && !u.isSystem) {
+    user = {
+      id: u.id,
+      username: u.username,
+      displayName: u.displayName,
+      role: u.role,
+      isActive: u.isActive,
+      isSystem: u.isSystem,
+    };
+  }
+  userCache.set(userId, { user, expires: Date.now() + USER_TTL_MS });
+  return user;
+}
+
 // Load + validate the session against the DB. Throws 401/403. Spec §11.
 export async function requireUser(): Promise<AuthUser> {
   const session = await getSession();
@@ -39,10 +72,8 @@ export async function requireUser(): Promise<AuthUser> {
   // Admin idle timeout (2h). Staff 12h handled by cookie ttl + issuedAt check.
   const lastSeen = session.lastSeen ?? session.issuedAt ?? 0;
 
-  const rows = await db.select().from(users).where(eq(users.id, userId)).limit(1);
-  const u = rows[0];
-  if (!u || !u.isActive) throw new HttpError(401, "Not authenticated");
-  if (u.isSystem) throw new HttpError(401, "Not authenticated");
+  const u = await loadUser(userId);
+  if (!u) throw new HttpError(401, "Not authenticated");
 
   const idleLimitMs = ADMIN_IDLE_MINUTES * 60 * 1000;
   if (u.role === "admin" && lastSeen && Date.now() - lastSeen > idleLimitMs) {
@@ -53,14 +84,7 @@ export async function requireUser(): Promise<AuthUser> {
     throw new HttpError(401, "Session expired");
   }
 
-  return {
-    id: u.id,
-    username: u.username,
-    displayName: u.displayName,
-    role: u.role,
-    isActive: u.isActive,
-    isSystem: u.isSystem,
-  };
+  return u;
 }
 
 // Any signed-in user (staff or admin).

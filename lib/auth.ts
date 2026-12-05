@@ -47,16 +47,20 @@ export async function login(usernameRaw: string, password: string, ip: string | 
   const valid = user ? await verifyPassword(user.passwordHash, password) : await dummyVerify(password);
 
   if (!user || !valid || !user.isActive || user.isSystem) {
-    await db.insert(loginAttempts).values({ username, ip, success: false });
-    await writeAudit(user?.id ?? null, "login_failed", username, null);
+    await Promise.all([
+      db.insert(loginAttempts).values({ username, ip, success: false }),
+      writeAudit(user?.id ?? null, "login_failed", username, null),
+    ]);
     return { ok: false, error: "Invalid username or password" };
   }
 
   // Success: clear recent failures, record success, audit, open session.
-  await db.delete(loginAttempts).where(and(eq(loginAttempts.username, username), eq(loginAttempts.success, false)));
-  await db.insert(loginAttempts).values({ username, ip, success: true });
-  await db.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, user.id));
-  await writeAudit(user.id, "login", username, null);
+  await Promise.all([
+    db.delete(loginAttempts).where(and(eq(loginAttempts.username, username), eq(loginAttempts.success, false))),
+    db.insert(loginAttempts).values({ username, ip, success: true }),
+    db.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, user.id)),
+    writeAudit(user.id, "login", username, null),
+  ]);
 
   const session = await getSession();
   const now = Date.now();

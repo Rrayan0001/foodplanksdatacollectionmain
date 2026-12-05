@@ -100,18 +100,17 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
           <TableHeader>
             <TableRow>
               <TableHead>Number</TableHead><TableHead>Count</TableHead><TableHead>Source</TableHead>
-              <TableHead>First seen</TableHead><TableHead>Last visit</TableHead><TableHead>Consent</TableHead>
+              <TableHead>First seen</TableHead><TableHead>Last visit</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {rows.length === 0 ? <TableRow><TableCell colSpan={6} className="text-[var(--color-wood)]/60">No customers</TableCell></TableRow> : rows.map((c) => (
+            {rows.length === 0 ? <TableRow><TableCell colSpan={5} className="text-[var(--color-wood)]/60">No customers</TableCell></TableRow> : rows.map((c) => (
               <TableRow key={c.id}>
                 <TableCell><Link href={`/customers/${c.id}`} className="font-medium underline-offset-2 hover:underline">{c.phone_masked}</Link>{c.first_name ? <span className="block text-xs text-[var(--color-wood)]/50">{c.first_name}</span> : null}</TableCell>
                 <TableCell className="font-semibold">{c.total_visits}</TableCell>
                 <TableCell><Badge variant={c.source === "legacy_import" ? "warning" : "secondary"}>{c.source === "legacy_import" ? "Legacy" : "Portal"}</Badge></TableCell>
                 <TableCell className="text-xs">{fmt(c.first_seen_at)}</TableCell>
                 <TableCell className="text-xs">{fmt(c.last_visit_at)}</TableCell>
-                <TableCell><ConsentBadge s={c.consent_status} /></TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -139,9 +138,4 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
 }
 
 function fmt(d: string | null): string { return d ? new Date(d).toLocaleDateString() : "—"; }
-
-function ConsentBadge({ s }: { s: string }) {
-  if (s === "opted_out") return <Badge variant="destructive">Opted out</Badge>;
-  if (s === "legacy_unverified") return <Badge variant="warning">Unverified</Badge>;
-  return <Badge variant="success">Notice given</Badge>;
-}
+ 

@@ -4,9 +4,20 @@ import { db } from "./db";
 import { settings } from "./schema";
 import { DEFAULT_CONSENT_TEXT, DEFAULT_VISIT_WINDOW_HOURS } from "./constants";
 
+// Settings change rarely and are read on nearly every page/action. Cache them
+// in-process so we don't pay a full DB round-trip (200-300ms to Neon) per read.
+// Writes invalidate the entry immediately; the TTL is only a safety net.
+const SETTING_TTL_MS = 60_000;
+const settingCache = new Map<string, { value: string | null; expires: number }>();
+
 export async function getSetting(key: string): Promise<string | null> {
+  const hit = settingCache.get(key);
+  if (hit && hit.expires > Date.now()) return hit.value;
+
   const rows = await db.select().from(settings).where(eq(settings.key, key)).limit(1);
-  return rows[0]?.value ?? null;
+  const value = rows[0]?.value ?? null;
+  settingCache.set(key, { value, expires: Date.now() + SETTING_TTL_MS });
+  return value;
 }
 
 export async function getSettingNumber(key: string, fallback: number): Promise<number> {
@@ -21,6 +32,7 @@ export async function setSetting(key: string, value: string): Promise<void> {
     .insert(settings)
     .values({ key, value })
     .onConflictDoUpdate({ target: settings.key, set: { value } });
+  settingCache.set(key, { value, expires: Date.now() + SETTING_TTL_MS });
 }
 
 export async function getVisitWindowHours(): Promise<number> {
