@@ -1,10 +1,9 @@
 /* Food Planks PWA service worker. Spec §9.4 + §8.2 offline tolerance.
  * Deliberately narrow: only static/PWA shell assets are cached. Admin pages and
  * every /api/ response always go to the network so server auth + auditing apply. */
-const CACHE = "foodplanks-data-v1";
+const CACHE = "foodplanks-data-v2";
 const SHELL = [
   "/login",
-  "/entry",
   "/privacy",
   "/manifest.webmanifest",
   "/icons/icon-192.svg",
@@ -14,8 +13,10 @@ const SHELL = [
 function cacheable(pathname) {
   if (pathname.startsWith("/api/")) return false;
   if (pathname.startsWith("/_next/")) return false;
+  // Never cache authenticated pages (they contain personal data).
+  if (pathname.startsWith("/entry")) return false;
   if (pathname.startsWith("/customers") || pathname.startsWith("/dashboard")) return false;
-  if (["/staff", "/import", "/reports", "/settings", "/audit"].includes(pathname)) return false;
+  if (["/staff", "/import", "/reports", "/settings", "/audit", "/capture"].includes(pathname)) return false;
   if (pathname.startsWith("/q/")) return false;
   return SHELL.includes(pathname) || pathname.startsWith("/icons/");
 }
@@ -50,6 +51,6 @@ self.addEventListener("fetch", (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(req).then((r) => r || caches.match("/entry"))),
+      .catch(() => caches.match(req).then((r) => r || caches.match("/login"))),
   );
 });

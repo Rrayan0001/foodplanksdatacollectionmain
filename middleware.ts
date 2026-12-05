@@ -122,19 +122,24 @@ export async function middleware(req: NextRequest) {
     }
   }
 
-  // Sliding renewal: bump lastSeen. (Keeps admin idle timeout accurate.)
-  try {
-    const updated: SessionData = { ...session, lastSeen: Date.now() };
-    const resealed = await sealData(updated, { password, ttl });
-    res.cookies.set(SESSION_COOKIE, resealed, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: ttl - 60,
-    });
-  } catch {
-    // ignore resealing errors
+  // Sliding renewal: bump lastSeen, but only every few minutes. Re-sealing on
+  // every request adds a Set-Cookie to all responses (no caching, extra crypto).
+  const RENEW_MS = 5 * 60 * 1000;
+  const lastSeen = session?.lastSeen ?? 0;
+  if (session && (!lastSeen || Date.now() - lastSeen > RENEW_MS)) {
+    try {
+      const updated: SessionData = { ...session, lastSeen: Date.now() };
+      const resealed = await sealData(updated, { password, ttl });
+      res.cookies.set(SESSION_COOKIE, resealed, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: ttl - 60,
+      });
+    } catch {
+      // ignore resealing errors
+    }
   }
 
   return res;

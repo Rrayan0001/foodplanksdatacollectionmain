@@ -7,8 +7,11 @@ import { auditLog } from "./schema";
 export async function clientIp(): Promise<string | null> {
   try {
     const h = await headers();
+    // Prefer the platform-set single-value header; only fall back to the
+    // left-most X-Forwarded-For entry. This reduces trivial IP spoofing.
+    const real = h.get("x-real-ip");
     const fwd = h.get("x-forwarded-for");
-    const candidate = fwd ? fwd.split(",")[0].trim() : h.get("x-real-ip");
+    const candidate = real && isIP(real) ? real : fwd ? fwd.split(",")[0].trim() : null;
     return candidate && isIP(candidate) ? candidate : null; // inet column requires a valid IP
   } catch {
     return null;

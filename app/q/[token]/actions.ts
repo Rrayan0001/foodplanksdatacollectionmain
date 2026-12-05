@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { getSetting } from "@/lib/settings";
 import { checkRateLimit } from "@/lib/ratelimit";
 import { clientIp } from "@/lib/audit";
+import { safeEqual } from "@/lib/crypto";
 import { db } from "@/lib/db";
 import { users } from "@/lib/schema";
 import { logAttempt, EntrySchema, submitEntryCore, SAVED_MESSAGE } from "@/lib/visits";
@@ -25,12 +26,16 @@ export async function submitQrEntry(token: string, formData: FormData): Promise<
   // Validate token + feature flag.
   if ((await getSetting("qr_enabled")) === "0") return { ok: false, error: "QR entry is disabled" };
   const expected = await getSetting("qr_token");
-  if (!expected || token !== expected) return { ok: false, error: "Invalid QR code" };
+  if (!expected || !safeEqual(token, expected)) return { ok: false, error: "Invalid QR code" };
 
-  // Rate limit by IP.
+  // Rate limit by IP *and* by token. The IP can be spoofed, so a per-token
+  // ceiling ensures a leaked/printed QR can't be used to flood the database.
   const ip = (await clientIp()) ?? "unknown";
-  const rl = await checkRateLimit(`qr:${ip}`, 10, 60);
-  if (!rl.success) {
+  const [byIp, byToken] = await Promise.all([
+    checkRateLimit(`qr:${ip}`, 10, 60),
+    checkRateLimit(`qr:token:${token}`, 60, 60),
+  ]);
+  if (!byIp.success || !byToken.success) {
     const sys = await getQrSystemUserId();
     await logAttempt(sys, null, "rate_limited");
     return { ok: false, error: "Too many attempts. Please slow down." };

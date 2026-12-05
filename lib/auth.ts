@@ -1,5 +1,5 @@
 // Login + lockout/backoff. Spec §11: lockout after 5 failed logins; rate limit /login.
-import { and, eq, gt, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "./db";
 import { users, loginAttempts, type Role } from "./schema";
 import { verifyPassword, hashPassword } from "./password";
@@ -24,19 +24,21 @@ export async function login(usernameRaw: string, password: string, ip: string | 
     return { ok: false, error: "Too many attempts. Try again shortly." };
   }
 
-  // Lockout after N failed attempts in the lockout window.
+  // Lockout: fail fast for one IP hammering one account, but only lock the
+  // whole account when many IPs are involved. This prevents a single attacker
+  // from trivially locking a legitimate user out (account-DoS).
   const windowStart = new Date(Date.now() - LOGIN_LOCKOUT_MINUTES * 60 * 1000);
-  const [failed] = await db
-    .select({ n: sql<number>`count(*)::int` })
-    .from(loginAttempts)
-    .where(
-      and(
-        eq(loginAttempts.username, username),
-        eq(loginAttempts.success, false),
-        gt(loginAttempts.createdAt, windowStart),
-      ),
-    );
-  if ((failed?.n ?? 0) >= LOGIN_MAX_FAILED) {
+  const sameIp = ip ? sql`${loginAttempts.ip} = ${ip}::inet` : sql`${loginAttempts.ip} IS NULL`;
+  const lock = (
+    await db.execute<{ same_ip: number; all_ips: number }>(sql`
+      SELECT
+        count(*) FILTER (WHERE ${sameIp})::int AS same_ip,
+        count(*)::int AS all_ips
+      FROM login_attempts
+      WHERE username = ${username} AND success = false AND created_at > ${windowStart}
+    `)
+  ).rows[0] as { same_ip: number; all_ips: number } | undefined;
+  if ((lock?.same_ip ?? 0) >= LOGIN_MAX_FAILED || (lock?.all_ips ?? 0) >= LOGIN_MAX_FAILED * 4) {
     return { ok: false, error: `Account locked. Try again in ${LOGIN_LOCKOUT_MINUTES} minutes.` };
   }
 

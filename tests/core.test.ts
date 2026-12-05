@@ -93,7 +93,7 @@ describe("CSV import helpers (spec §7.1)", () => {
   it("finds header columns case-insensitively", () => {
     const { header } = csvToRecords("Phone,Mobile Number\n9975985300,x\n");
     expect(findColumn(header, ["phone"])).toBe("Phone");
-    expect(findColumn(header, ["mobile_number"])).toBe(null);
+    expect(findColumn(header, ["mobile_number"])).toBe("Mobile Number");
   });
 
   it("escapes CSV output", () => {

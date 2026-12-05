@@ -32,5 +32,10 @@ export async function runRetentionCleanup(): Promise<RetentionResult> {
   `);
 
   const anonymised = Number((res.rows?.[0] as { count?: number } | undefined)?.count ?? 0);
+
+  // Housekeeping for transient tables that otherwise grow without bound.
+  await db.execute(sql`DELETE FROM login_attempts WHERE created_at < now() - interval '90 days'`);
+  await db.execute(sql`DELETE FROM rate_limit WHERE expires_at < now()`);
+
   return { anonymised, months };
 }

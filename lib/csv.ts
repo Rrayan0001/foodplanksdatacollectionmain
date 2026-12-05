@@ -43,11 +43,17 @@ export function csvToRecords(text: string): { header: string[]; records: Record<
   return { header, records };
 }
 
-// Find a column key case-insensitively from a set of candidates.
+// Normalise a header so "Mobile Number", "mobile_number" and "Mobile-Number"
+// all compare equal. Real-world Excel exports use spaces/casing freely.
+function normaliseHeader(h: string): string {
+  return h.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+}
+
+// Find a column key from a set of candidates (case/space/underscore-insensitive).
 export function findColumn(header: string[], candidates: string[]): string | null {
-  const lower = header.map((h) => h.toLowerCase());
+  const normalised = header.map(normaliseHeader);
   for (const c of candidates) {
-    const idx = lower.indexOf(c.toLowerCase());
+    const idx = normalised.indexOf(normaliseHeader(c));
     if (idx >= 0) return header[idx];
   }
   return null;

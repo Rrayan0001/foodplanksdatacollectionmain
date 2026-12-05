@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { users } from "@/lib/schema";
 import { decrypt } from "@/lib/crypto";
 import { verifyPassword } from "@/lib/password";
+import { checkRateLimit } from "@/lib/ratelimit";
 import { writeAudit } from "@/lib/audit";
 import { toCsv } from "@/lib/export";
 
@@ -55,10 +56,17 @@ export async function POST(req: Request) {
     const body = await req.json().catch(() => ({}));
     const password = typeof body?.password === "string" ? body.password : "";
 
+    // Throttle password re-entry so a stolen admin session can't brute-force it.
+    const rl = await checkRateLimit(`export:${admin.id}`, 5, 60);
+    if (!rl.success) {
+      return new Response(JSON.stringify({ error: "Too many attempts. Try again shortly." }), { status: 429 });
+    }
+
     // Re-enter admin password for full-number export. Spec §8.5.
     const [me] = await db.select().from(users).where(eq(users.id, admin.id)).limit(1);
     const ok = me ? await verifyPassword(me.passwordHash, password) : false;
     if (!ok) {
+      await writeAudit(admin.id, "export_full_denied", null, null);
       return new Response(JSON.stringify({ error: "Incorrect password" }), { status: 403 });
     }
 

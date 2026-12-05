@@ -1,5 +1,5 @@
 // Settings table helpers (key/value). Spec §6 'settings' + §4.1 visit window.
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { db } from "./db";
 import { settings } from "./schema";
 import { DEFAULT_CONSENT_TEXT, DEFAULT_VISIT_WINDOW_HOURS } from "./constants";
@@ -18,6 +18,29 @@ export async function getSetting(key: string): Promise<string | null> {
   const value = rows[0]?.value ?? null;
   settingCache.set(key, { value, expires: Date.now() + SETTING_TTL_MS });
   return value;
+}
+
+// Batch read: resolves several settings with a single query for cache misses.
+// Avoids firing N parallel connections (and N round-trips) on pages that read many keys.
+export async function getSettings(keys: string[]): Promise<Record<string, string | null>> {
+  const now = Date.now();
+  const out: Record<string, string | null> = {};
+  const missing: string[] = [];
+  for (const k of keys) {
+    const hit = settingCache.get(k);
+    if (hit && hit.expires > now) out[k] = hit.value;
+    else missing.push(k);
+  }
+  if (missing.length > 0) {
+    const rows = await db.select().from(settings).where(inArray(settings.key, missing));
+    const map = new Map(rows.map((r) => [r.key, r.value]));
+    for (const k of missing) {
+      const value = map.get(k) ?? null;
+      out[k] = value;
+      settingCache.set(k, { value, expires: now + SETTING_TTL_MS });
+    }
+  }
+  return out;
 }
 
 export async function getSettingNumber(key: string, fallback: number): Promise<number> {

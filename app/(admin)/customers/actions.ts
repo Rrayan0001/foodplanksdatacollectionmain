@@ -56,20 +56,26 @@ export async function setOptedOut(customerId: string, optedOut: boolean): Promis
 
 // Delete (anonymise). Scrub number + masked display + name; keep phone_hash
 // with opted_out so the number cannot be silently re-added. Spec §8.7.
-export async function anonymiseCustomer(customerId: string): Promise<{ ok: boolean }> {
-  const admin = await requireAdmin();
-  await db
-    .update(customers)
-    .set({
-      phoneEnc: "",
-      phoneMasked: "xxxxxxxxxx",
-      phoneLast4: "",
-      firstName: null,
-      consentStatus: "opted_out",
-      deletedAt: new Date(),
-    })
-    .where(eq(customers.id, customerId));
-  await writeAudit(admin.id, "delete_customer", customerId, null);
-  revalidatePath("/customers");
-  return { ok: true };
+export async function anonymiseCustomer(customerId: string): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const admin = await requireAdmin();
+    await db
+      .update(customers)
+      .set({
+        phoneEnc: "",
+        phoneMasked: "xxxxxxxxxx",
+        phoneLast4: "",
+        firstName: null,
+        consentStatus: "opted_out",
+        deletedAt: new Date(),
+      })
+      .where(eq(customers.id, customerId));
+    await writeAudit(admin.id, "delete_customer", customerId, null);
+    revalidatePath(`/customers/${customerId}`);
+    revalidatePath("/customers");
+    return { ok: true };
+  } catch (e) {
+    if (e instanceof HttpError) return { ok: false, error: e.message };
+    return { ok: false, error: "Failed" };
+  }
 }

@@ -1,7 +1,7 @@
 import { desc } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { dailyStats } from "@/lib/schema";
-import { getSetting } from "@/lib/settings";
+import { getSettings } from "@/lib/settings";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { VisitWindowForm, ConsentTextForm, DailyStatsForm, QrToken, RetentionMonthsForm } from "@/components/forms/SettingsForms";
 import { ToggleSetting } from "@/components/forms/ToggleSetting";
@@ -10,11 +10,20 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
-  const [visitWindow, consentText, importLocked, staffSelf, qrEnabled, qrToken, retentionMonths, recentStats] = await Promise.all([
-    getSetting("visit_window_hours"), getSetting("consent_text"), getSetting("import_locked"),
-    getSetting("staff_self_count"), getSetting("qr_enabled"), getSetting("qr_token"),
-    getSetting("retention_months"), db.select().from(dailyStats).orderBy(desc(dailyStats.statDate)).limit(10),
+  const [s, recentStats] = await Promise.all([
+    getSettings([
+      "visit_window_hours", "consent_text", "import_locked", "staff_self_count",
+      "qr_enabled", "qr_token", "retention_months",
+    ]),
+    db.select().from(dailyStats).orderBy(desc(dailyStats.statDate)).limit(10),
   ]);
+  const visitWindow = s.visit_window_hours;
+  const consentText = s.consent_text;
+  const importLocked = s.import_locked;
+  const staffSelf = s.staff_self_count;
+  const qrEnabled = s.qr_enabled;
+  const qrToken = s.qr_token;
+  const retentionMonths = s.retention_months;
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 

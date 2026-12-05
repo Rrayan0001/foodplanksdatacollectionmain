@@ -13,7 +13,7 @@ export async function GET() {
     dbOk = false;
   }
   return Response.json(
-    { ok: dbOk, db: dbOk, time: new Date().toISOString() },
+    { ok: dbOk, time: new Date().toISOString() },
     { status: dbOk ? 200 : 503, headers: { "X-Robots-Tag": "noindex" } },
   );
 }

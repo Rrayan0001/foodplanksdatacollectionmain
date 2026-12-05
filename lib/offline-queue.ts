@@ -8,10 +8,17 @@ export interface QueuedEntry {
 
 const KEY = "fp_offline_queue";
 
+// Entries hold raw phone numbers, so never keep them indefinitely on a shared
+// device. Anything older than this is dropped on read.
+const MAX_AGE_MS = 12 * 60 * 60 * 1000;
+
 export function readQueue(): QueuedEntry[] {
   if (typeof localStorage === "undefined") return [];
   try {
-    return JSON.parse(localStorage.getItem(KEY) || "[]");
+    const all = JSON.parse(localStorage.getItem(KEY) || "[]") as QueuedEntry[];
+    const fresh = all.filter((i) => typeof i?.queuedAt === "number" && Date.now() - i.queuedAt < MAX_AGE_MS);
+    if (fresh.length !== all.length) writeQueue(fresh);
+    return fresh;
   } catch {
     return [];
   }
@@ -37,4 +44,8 @@ export function removeQueued(id: string): void {
 
 export function queueLength(): number {
   return readQueue().length;
+}
+
+export function clearQueue(): void {
+  writeQueue([]);
 }
