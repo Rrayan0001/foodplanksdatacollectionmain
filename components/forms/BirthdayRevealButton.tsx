@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { revealBirthdayPhone } from "@/app/(admin)/birthdays/actions";
 
-export default function BirthdayRevealButton({ reminderId }: { reminderId: number }) {
+export default function BirthdayRevealButton({ customerId }: { customerId: string }) {
   const [phone, setPhone] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -35,7 +35,7 @@ export default function BirthdayRevealButton({ reminderId }: { reminderId: numbe
         disabled={isPending}
         onClick={() =>
           startTransition(async () => {
-            const res = await revealBirthdayPhone(reminderId);
+            const res = await revealBirthdayPhone(customerId);
             if (res.ok && res.phone) setPhone(res.phone);
             else setErr(res.error ?? "Failed");
           })

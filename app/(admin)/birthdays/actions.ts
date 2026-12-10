@@ -7,32 +7,36 @@ import { db } from "@/lib/db";
 import { birthdayReminders, customers } from "@/lib/schema";
 import { decrypt } from "@/lib/crypto";
 import { writeAudit } from "@/lib/audit";
-import { generateBirthdayReminders } from "@/lib/birthdays";
 
-export async function markBirthdayReminderDone(id: number): Promise<void> {
+export async function markBirthdayReminderDone(
+  customerId: string,
+  reminderDate: string,
+): Promise<void> {
   await requireAdmin();
   await db
-    .update(birthdayReminders)
-    .set({ notifiedAt: new Date() })
-    .where(eq(birthdayReminders.id, id));
+    .insert(birthdayReminders)
+    .values({ customerId, reminderDate, notifiedAt: new Date() })
+    .onConflictDoUpdate({
+      target: [birthdayReminders.customerId, birthdayReminders.reminderDate],
+      set: { notifiedAt: new Date() },
+    });
   revalidatePath("/birthdays");
 }
 
 export async function revealBirthdayPhone(
-  reminderId: number,
+  customerId: string,
 ): Promise<{ ok: boolean; phone?: string; error?: string }> {
   try {
     const admin = await requireAdmin();
     const [row] = await db
       .select({
-        customerId: customers.id,
+        id: customers.id,
         phoneEnc: customers.phoneEnc,
         deletedAt: customers.deletedAt,
         consentStatus: customers.consentStatus,
       })
-      .from(birthdayReminders)
-      .innerJoin(customers, eq(customers.id, birthdayReminders.customerId))
-      .where(eq(birthdayReminders.id, reminderId))
+      .from(customers)
+      .where(eq(customers.id, customerId))
       .limit(1);
 
     if (!row || row.deletedAt || row.consentStatus === "opted_out") {
@@ -45,19 +49,10 @@ export async function revealBirthdayPhone(
     } catch {
       return { ok: false, error: "Number not recoverable" };
     }
-    await writeAudit(admin.id, "reveal_phone", row.customerId, {
-      source: "birthday_reminder",
-      reminderId,
-    });
+    await writeAudit(admin.id, "reveal_phone", row.id, { source: "birthday_reminder" });
     return { ok: true, phone };
   } catch (e) {
     if (e instanceof HttpError) return { ok: false, error: e.message };
     return { ok: false, error: "Failed" };
   }
-}
-
-export async function refreshBirthdayReminders(): Promise<void> {
-  await requireAdmin();
-  await generateBirthdayReminders();
-  revalidatePath("/birthdays");
 }
