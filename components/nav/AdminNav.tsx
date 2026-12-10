@@ -8,13 +8,14 @@ import { logoutAction } from "@/app/(auth)/login/actions";
 import { Button } from "@/components/ui/button";
 import ThemeToggle from "@/components/ui/theme-toggle";
 import {
-  LayoutDashboard, Users, UserCog, Upload, FileBarChart, Settings, ScrollText, ClipboardPlus, MoreHorizontal, X,
+  LayoutDashboard, Users, UserCog, Upload, FileBarChart, Settings, ScrollText, ClipboardPlus, Cake, MoreHorizontal, X,
 } from "lucide-react";
 
 const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/capture", label: "Capture", icon: ClipboardPlus },
   { href: "/customers", label: "Customers", icon: Users },
+  { href: "/birthdays", label: "Birthdays", icon: Cake },
   { href: "/import", label: "Import", icon: Upload },
   { href: "/staff", label: "Staff", icon: UserCog },
   { href: "/reports", label: "Reports", icon: FileBarChart },

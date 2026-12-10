@@ -9,10 +9,11 @@ import { db } from "@/lib/db";
 import { users } from "@/lib/schema";
 import { logAttempt, EntrySchema, submitEntryCore, SAVED_MESSAGE } from "@/lib/visits";
 import { normalisePhone } from "@/lib/phone";
+import { parseDateOfBirth } from "@/lib/dob";
 
 const QR_SYSTEM_USERNAME = "__qr_system__";
 
-const QrSchema = EntrySchema; // phone + consent + optional table/party/name
+const QrSchema = EntrySchema;
 
 export interface QrResult { ok: boolean; message?: string; error?: string }
 
@@ -42,7 +43,7 @@ export async function submitQrEntry(token: string, formData: FormData): Promise<
   }
 
   const parsed = QrSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { ok: false, error: "Enter a valid 10-digit mobile number" };
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Enter a valid 10-digit mobile number" };
   if (parsed.data.consent !== true) return { ok: false, error: "Please confirm you agree" };
 
   const e164 = normalisePhone(parsed.data.phone);
@@ -60,6 +61,7 @@ export async function submitQrEntry(token: string, formData: FormData): Promise<
     table: parsed.data.table ?? null,
     party: parsed.data.party ?? null,
     name: parsed.data.name ?? null,
+    dateOfBirth: parseDateOfBirth(parsed.data.date_of_birth) ?? null,
   });
 
   return { ok: true, message: SAVED_MESSAGE };

@@ -52,7 +52,8 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-sm">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-4 text-sm">
+            <Field label="Date of birth" value={c.dateOfBirth ?? "—"} />
             <Field label="First seen" value={fmt(c.firstSeenAt)} />
             <Field label="Last visit" value={fmt(c.lastVisitAt)} />
             <Field label="Consent at" value={fmt(c.consentAt)} />

@@ -24,7 +24,7 @@ export async function runRetentionCleanup(): Promise<RetentionResult> {
     ), upd AS (
       UPDATE customers c
       SET phone_enc = '', phone_masked = 'xxxxxxxxxx', phone_last4 = '', first_name = NULL,
-          consent_status = 'opted_out', deleted_at = now()
+          date_of_birth = NULL, consent_status = 'opted_out', deleted_at = now()
       FROM stale s WHERE c.id = s.id
       RETURNING c.id
     )

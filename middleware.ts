@@ -26,6 +26,7 @@ const PUBLIC_PATHS = [
 const ADMIN_PREFIXES = [
   "/dashboard",
   "/customers",
+  "/birthdays",
   "/import",
   "/staff",
   "/reports",

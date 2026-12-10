@@ -3,6 +3,10 @@
     {
       "path": "/api/cron/retention",
       "schedule": "0 2 1 * *"
+    },
+    {
+      "path": "/api/cron/birthdays",
+      "schedule": "0 3 * * *"
     }
   ]
 }

@@ -23,6 +23,7 @@ CREATE TABLE customers (
   phone_masked    TEXT NOT NULL,            -- '99759853xx'
   phone_last4     TEXT NOT NULL DEFAULT '', -- additive: last-4 admin search (§8.4)
   first_name      TEXT,
+  date_of_birth   DATE,
   source          TEXT NOT NULL CHECK (source IN ('legacy_import','portal')),
   baseline_visits INT  NOT NULL DEFAULT 0,  -- 1 for legacy
   consent_status  TEXT NOT NULL DEFAULT 'notice_given'
@@ -32,6 +33,16 @@ CREATE TABLE customers (
   last_visit_at   TIMESTAMPTZ,
   deleted_at      TIMESTAMPTZ
 );
+
+CREATE TABLE birthday_reminders (
+  id           BIGSERIAL PRIMARY KEY,
+  customer_id  UUID NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+  reminder_date DATE NOT NULL,              -- upcoming birthday (YYYY-MM-DD)
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  notified_at  TIMESTAMPTZ,                 -- set once an admin has handled it
+  UNIQUE (customer_id, reminder_date)
+);
+CREATE INDEX idx_birthday_reminders_due ON birthday_reminders(reminder_date, notified_at);
 
 CREATE TABLE visits (
   id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),

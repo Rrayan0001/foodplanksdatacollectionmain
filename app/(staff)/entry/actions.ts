@@ -5,6 +5,7 @@ import { checkRateLimit } from "@/lib/ratelimit";
 import { logAttempt, EntrySchema, submitEntryCore, SAVED_MESSAGE, RETURNING_MESSAGE } from "@/lib/visits";
 import { SUBMIT_RATE_LIMIT_PER_MIN } from "@/lib/constants";
 import { normalisePhone } from "@/lib/phone";
+import { parseDateOfBirth } from "@/lib/dob";
 
 export interface EntryResult {
   ok: boolean;
@@ -26,7 +27,7 @@ export async function submitEntry(formData: FormData): Promise<EntryResult> {
     }
 
     const parsed = EntrySchema.safeParse(Object.fromEntries(formData));
-    if (!parsed.success) return { ok: false, error: "Enter a valid 10-digit mobile number" };
+    if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Enter a valid 10-digit mobile number" };
     if (parsed.data.consent !== true) return { ok: false, error: "Please confirm the guest agreed" };
 
     const e164 = normalisePhone(parsed.data.phone);
@@ -40,6 +41,7 @@ export async function submitEntry(formData: FormData): Promise<EntryResult> {
       table: parsed.data.table ?? null,
       party: parsed.data.party ?? null,
       name: parsed.data.name ?? null,
+      dateOfBirth: parseDateOfBirth(parsed.data.date_of_birth) ?? null,
     });
 
     if (!result.ok) return { ok: false, error: result.error };

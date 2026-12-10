@@ -51,6 +51,7 @@ export const customers = pgTable(
     phoneMasked: text("phone_masked").notNull(), // '99759853xx'
     phoneLast4: text("phone_last4").notNull().default(""), // last 4 digits for admin last-4 search (§8.4)
     firstName: text("first_name"),
+    dateOfBirth: date("date_of_birth"),
     source: text("source").notNull().$type<CustomerSource>(),
     baselineVisits: integer("baseline_visits").notNull().default(0), // 1 for legacy
     consentStatus: text("consent_status").notNull().default("notice_given").$type<ConsentStatus>(),
@@ -66,6 +67,23 @@ export const customers = pgTable(
       sql`${t.consentStatus} IN ('legacy_unverified','notice_given','opted_out')`,
     ),
     uniqueIndex("customers_phone_hash_idx").on(t.phoneHash),
+  ],
+);
+
+export const birthdayReminders = pgTable(
+  "birthday_reminders",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    customerId: uuid("customer_id")
+      .notNull()
+      .references(() => customers.id, { onDelete: "cascade" }),
+    reminderDate: date("reminder_date").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    notifiedAt: timestamp("notified_at", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("birthday_reminders_customer_date_idx").on(t.customerId, t.reminderDate),
+    index("idx_birthday_reminders_due").on(t.reminderDate, t.notifiedAt),
   ],
 );
 

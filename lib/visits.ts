@@ -9,6 +9,7 @@ import { entryAttempts, type EntryOutcome } from "./schema";
 import { normalisePhone, mask } from "./phone";
 import { phoneHash, encrypt } from "./crypto";
 import { getVisitWindowHours } from "./settings";
+import { parseDateOfBirth } from "./dob";
 
 export const EntrySchema = z.object({
   phone: z.string().trim().min(1, "Enter a valid 10-digit mobile number").max(30),
@@ -22,6 +23,10 @@ export const EntrySchema = z.object({
     z.coerce.number().int().min(1).max(50).optional(),
   ),
   name: z.preprocess((v) => (v === "" || v == null ? undefined : v), z.string().trim().max(80).optional()),
+  date_of_birth: z.preprocess(
+    (v) => (v === "" || v == null ? undefined : v),
+    z.string().refine((v) => parseDateOfBirth(v) !== null, "Enter a valid date of birth").optional(),
+  ),
 });
 
 export type EntryInput = z.infer<typeof EntrySchema>;
@@ -60,6 +65,7 @@ export interface RecordVisitInput {
   tableNo?: string | null;
   partySize?: number | null;
   firstName?: string | null;
+  dateOfBirth?: string | null;
 }
 
 // Insert a customer if new; ignore if inside visit window; honour opted_out + anonymised.
@@ -87,8 +93,8 @@ export async function recordVisit(input: RecordVisitInput): Promise<EntryOutcome
       ),
       ins_customer AS (
         INSERT INTO customers
-          (phone_hash, phone_enc, phone_masked, phone_last4, first_name, source, baseline_visits, consent_status, consent_at)
-        SELECT ${hash}, ${encrypted}, ${masked}, ${last4}, ${input.firstName || null}, 'portal', 0, 'notice_given', now()
+          (phone_hash, phone_enc, phone_masked, phone_last4, first_name, date_of_birth, source, baseline_visits, consent_status, consent_at)
+        SELECT ${hash}, ${encrypted}, ${masked}, ${last4}, ${input.firstName || null}, ${input.dateOfBirth || null}, 'portal', 0, 'notice_given', now()
         WHERE NOT EXISTS (SELECT 1 FROM existing)
         RETURNING id, consent_status, deleted_at, true AS created
       ),
@@ -96,6 +102,14 @@ export async function recordVisit(input: RecordVisitInput): Promise<EntryOutcome
         SELECT id, consent_status, deleted_at, false AS created FROM existing
         UNION ALL
         SELECT id, consent_status, deleted_at, created FROM ins_customer
+      ),
+      upd_dob AS (
+        UPDATE customers c
+        SET date_of_birth = ${input.dateOfBirth || null}
+        WHERE c.id IN (SELECT id FROM cust)
+          AND ${input.dateOfBirth || null}::date IS NOT NULL
+          AND c.date_of_birth IS NULL
+        RETURNING c.id
       ),
       decided AS (
         SELECT c.id,
@@ -140,7 +154,7 @@ export async function recordVisit(input: RecordVisitInput): Promise<EntryOutcome
 export async function submitEntryCore(
   userId: string,
   channel: "staff" | "qr",
-  raw: { phone: string; table?: string | null; party?: number | null; name?: string | null },
+  raw: { phone: string; table?: string | null; party?: number | null; name?: string | null; dateOfBirth?: string | null },
 ): Promise<{ ok: boolean; error?: string; outcome?: EntryOutcome }> {
   const e164 = normalisePhone(raw.phone);
   if (!e164) return { ok: false, error: "Enter a valid 10-digit mobile number" };
@@ -158,6 +172,7 @@ export async function submitEntryCore(
     tableNo: raw.table ? raw.table.trim() : null,
     partySize,
     firstName: raw.name ? raw.name.trim() : null,
+    dateOfBirth: raw.dateOfBirth ? parseDateOfBirth(raw.dateOfBirth) : null,
   });
 
   return { ok: true, outcome };

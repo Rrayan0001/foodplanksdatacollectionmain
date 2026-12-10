@@ -19,7 +19,7 @@ export default function PrivacyPage() {
 
         <section>
           <h2 className="font-[var(--font-heading)] text-lg font-semibold">What we collect &amp; why</h2>
-          <p>If you agree, we save your <strong>mobile number</strong> (and optionally your first name). We use it to <strong>recognise returning guests, improve our service and occasionally send offers</strong>. We do not send marketing SMS/WhatsApp without separate explicit marketing consent. We store the number securely (encrypted); staff cannot see visit counts.</p>
+          <p>If you agree, we save your <strong>mobile number</strong> (and optionally your first name and date of birth). We use your date of birth only to show administrators an internal birthday reminder; we do not send birthday messages or offers automatically. We use your number to <strong>recognise returning guests, improve our service and occasionally send offers</strong>. We do not send marketing SMS/WhatsApp without separate explicit marketing consent. We store the number securely (encrypted); staff cannot see visit counts.</p>
         </section>
 
         <section>

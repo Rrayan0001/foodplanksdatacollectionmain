@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatDisplay } from "@/lib/phone";
+import { parseDateOfBirth, todayIst } from "@/lib/dob";
 import { submitEntry, type EntryResult } from "@/app/(staff)/entry/actions";
 import { enqueue, readQueue, removeQueued, queueLength } from "@/lib/offline-queue";
 
@@ -12,7 +13,7 @@ interface Props {
   consentText: string;
 }
 
-const FIELD_NAMES = ["phone", "table", "party", "name"] as const;
+const FIELD_NAMES = ["phone", "table", "party", "name", "date_of_birth"] as const;
 
 export default function EntryForm({ consentText }: Props) {
   const phoneRef = useRef<HTMLInputElement>(null);
@@ -20,6 +21,7 @@ export default function EntryForm({ consentText }: Props) {
   const [table, setTable] = useState("");
   const [party, setParty] = useState("");
   const [name, setName] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState("");
   const [toast, setToast] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [queued, setQueued] = useState(0);
   const [isPending, startTransition] = useTransition();
@@ -34,12 +36,13 @@ export default function EntryForm({ consentText }: Props) {
     setTable("");
     setParty("");
     setName("");
+    setDateOfBirth("");
     requestAnimationFrame(() => phoneRef.current?.focus());
   }, []);
 
   const fields = useCallback((): Record<string, string> => {
-    return { phone, table, party, name, consent: "on" };
-  }, [phone, table, party, name]);
+    return { phone, table, party, name, date_of_birth: dateOfBirth, consent: "on" };
+  }, [phone, table, party, name, dateOfBirth]);
 
   const send = useCallback(
     async (f: Record<string, string>): Promise<EntryResult> => {
@@ -88,6 +91,11 @@ export default function EntryForm({ consentText }: Props) {
 
     if (f.phone.replace(/\D/g, "").length < 10) {
       flash("err", "Enter a valid 10-digit mobile number");
+      return;
+    }
+
+    if (f.date_of_birth && !parseDateOfBirth(f.date_of_birth)) {
+      flash("err", "Enter a valid date of birth");
       return;
     }
 
@@ -157,6 +165,11 @@ export default function EntryForm({ consentText }: Props) {
         <div className="space-y-2">
           <Label htmlFor="name">Guest first name <span className="text-[var(--color-wood)]/50">(optional)</span></Label>
           <Input id="name" name="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" maxLength={80} />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="date_of_birth">Date of birth <span className="text-[var(--color-wood)]/50">(optional)</span></Label>
+          <Input id="date_of_birth" name="date_of_birth" type="date" value={dateOfBirth} onChange={(e) => setDateOfBirth(e.target.value)} min="1900-01-01" max={todayIst()} autoComplete="bday" />
         </div>
 
         {/* Consent is implicit: providing the number counts as agreement. */}

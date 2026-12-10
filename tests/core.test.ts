@@ -4,6 +4,7 @@ import { phoneHash, encrypt, decrypt, safeEqual } from "../lib/crypto";
 import { decideOutcome } from "../lib/visits";
 import { parseCsv, csvToRecords, findColumn } from "../lib/csv";
 import { toCsv } from "../lib/export";
+import { parseDateOfBirth, nextBirthday, daysBetween, addDays } from "../lib/dob";
 
 beforeAll(() => {
   process.env.PHONE_HASH_PEPPER = "test-pepper-32-bytes-of-randomness-abcdefgh";
@@ -79,6 +80,33 @@ describe("counting rule (spec §4.2)", () => {
   it("opted-out or anonymised number is silently not recorded", () => {
     expect(decideOutcome({ exists: true, consentStatus: "opted_out", recentVisitInWindow: false })).toBe("duplicate_in_window");
     expect(decideOutcome({ exists: true, consentStatus: "notice_given", deletedAt: new Date(), recentVisitInWindow: false })).toBe("duplicate_in_window");
+  });
+});
+
+describe("date of birth helpers", () => {
+  const now = new Date("2026-12-10T06:00:00Z");
+
+  it("accepts valid past dates and rejects blank, impossible and future dates", () => {
+    expect(parseDateOfBirth("1998-07-15", now)).toBe("1998-07-15");
+    expect(parseDateOfBirth(" 1998-07-15 ", now)).toBe("1998-07-15");
+    expect(parseDateOfBirth("", now)).toBeNull();
+    expect(parseDateOfBirth("15/07/1998", now)).toBeNull();
+    expect(parseDateOfBirth("1998-02-30", now)).toBeNull();
+    expect(parseDateOfBirth("1899-01-01", now)).toBeNull();
+    expect(parseDateOfBirth("2026-12-11", now)).toBeNull();
+  });
+
+  it("finds the next birthday, including year rollover and 29 Feb", () => {
+    expect(nextBirthday("1998-12-11", "2026-12-10")).toBe("2026-12-11");
+    expect(nextBirthday("1998-12-09", "2026-12-10")).toBe("2027-12-09");
+    expect(nextBirthday("2000-02-29", "2026-01-01")).toBe("2026-02-28");
+    expect(nextBirthday("2000-02-29", "2028-01-01")).toBe("2028-02-29");
+  });
+
+  it("counts days on calendar dates", () => {
+    expect(addDays("2026-12-10", 7)).toBe("2026-12-17");
+    expect(daysBetween("2026-12-10", "2026-12-11")).toBe(1);
+    expect(daysBetween("2026-12-31", "2027-01-01")).toBe(1);
   });
 });
 

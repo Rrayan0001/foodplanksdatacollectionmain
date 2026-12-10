@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { requireAdmin, HttpError } from "@/lib/session";
 import { db } from "@/lib/db";
-import { customers } from "@/lib/schema";
+import { birthdayReminders, customers } from "@/lib/schema";
 import { decrypt } from "@/lib/crypto";
 import { writeAudit } from "@/lib/audit";
 
@@ -38,7 +38,8 @@ export async function setOptedOut(customerId: string, optedOut: boolean): Promis
     if (!c) return { ok: false, error: "Not found" };
 
     if (optedOut) {
-      await db.update(customers).set({ consentStatus: "opted_out" }).where(eq(customers.id, customerId));
+      await db.update(customers).set({ consentStatus: "opted_out", dateOfBirth: null }).where(eq(customers.id, customerId));
+      await db.delete(birthdayReminders).where(eq(birthdayReminders.customerId, customerId));
     } else {
       if (c.deletedAt) return { ok: false, error: "Anonymised customer cannot be restored" };
       const consentStatus = c.source === "legacy_import" ? "legacy_unverified" : "notice_given";
@@ -47,6 +48,7 @@ export async function setOptedOut(customerId: string, optedOut: boolean): Promis
     await writeAudit(admin.id, optedOut ? "opt_out" : "opt_in", customerId, null);
     revalidatePath(`/customers/${customerId}`);
     revalidatePath("/customers");
+    revalidatePath("/birthdays");
     return { ok: true };
   } catch (e) {
     if (e instanceof HttpError) return { ok: false, error: e.message };
@@ -66,6 +68,7 @@ export async function anonymiseCustomer(customerId: string): Promise<{ ok: boole
         phoneMasked: "xxxxxxxxxx",
         phoneLast4: "",
         firstName: null,
+        dateOfBirth: null,
         consentStatus: "opted_out",
         deletedAt: new Date(),
       })
@@ -73,6 +76,7 @@ export async function anonymiseCustomer(customerId: string): Promise<{ ok: boole
     await writeAudit(admin.id, "delete_customer", customerId, null);
     revalidatePath(`/customers/${customerId}`);
     revalidatePath("/customers");
+    revalidatePath("/birthdays");
     return { ok: true };
   } catch (e) {
     if (e instanceof HttpError) return { ok: false, error: e.message };
