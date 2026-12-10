@@ -5,7 +5,7 @@ import BirthdayRevealButton from "@/components/forms/BirthdayRevealButton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getBirthdayCaptureCount, getPendingBirthdays } from "@/lib/birthdays";
 import { BIRTHDAY_LOOKAHEAD_DAYS } from "@/lib/dob";
-import { markBirthdayReminderDone } from "./actions";
+import { markBirthdayReminderDone, refreshBirthdayReminders } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -18,11 +18,16 @@ export default async function BirthdaysPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-bold text-[var(--color-primary)]">Birthdays</h1>
-        <p className="text-sm text-[var(--color-wood)]/70">
-          Upcoming guest birthdays in the next {BIRTHDAY_LOOKAHEAD_DAYS} days · internal reminders only, no messages are sent
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold text-[var(--color-primary)]">Birthdays</h1>
+          <p className="text-sm text-[var(--color-wood)]/70">
+            Upcoming guest birthdays in the next {BIRTHDAY_LOOKAHEAD_DAYS} days · internal reminders only, no messages are sent
+          </p>
+        </div>
+        <form action={refreshBirthdayReminders}>
+          <Button type="submit" variant="outline" size="sm">Refresh reminders</Button>
+        </form>
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">

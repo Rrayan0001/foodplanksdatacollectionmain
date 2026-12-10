@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { birthdayReminders, customers } from "@/lib/schema";
 import { decrypt } from "@/lib/crypto";
 import { writeAudit } from "@/lib/audit";
+import { generateBirthdayReminders } from "@/lib/birthdays";
 
 export async function markBirthdayReminderDone(
   customerId: string,
@@ -20,6 +21,12 @@ export async function markBirthdayReminderDone(
       target: [birthdayReminders.customerId, birthdayReminders.reminderDate],
       set: { notifiedAt: new Date() },
     });
+  revalidatePath("/birthdays");
+}
+
+export async function refreshBirthdayReminders(): Promise<void> {
+  await requireAdmin();
+  await generateBirthdayReminders();
   revalidatePath("/birthdays");
 }
 
